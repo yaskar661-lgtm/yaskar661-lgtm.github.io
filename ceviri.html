@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transkripsiyon ve Çeviri</title>
+    <link rel="stylesheet" href="style/style.css">
+    <link rel="icon" type="image/x-icon" href="img/transkripsiyon_icon.png">
+</head>
+
+<body>
+    <main>
+
+        <div class="info" id="info">
+            <p id="info_start">Başlaya tıklayın ve konuşun veya aşağıdan yazı girerek çeviri yapın.</p>
+            <p id="info_speak_now" style="display:none;">Şimdi konuşun.</p>
+            <p id="info_no_speech" style="display:none;">Konuşma algılanmadı. Mikrofon ayarlarınızı <a href="https://support.google.com/chrome/bin/answer.py?hl=tr&amp;answer=1407892">ayarlayabilirsiniz</a>.</p>
+            <p id="info_no_microphone" style="display:none;">Mikrofon bulunamadı. Bir mikrofonun kurulu olduğundan ve <a href="https://support.google.com/chrome/bin/answer.py?hl=tr&amp;answer=1407892">mikrofon ayarlarının</a> doğru yapıldığından emin olun.</p>
+            <p id="info_allow" style="display:none;">Mikrofonunuzu etkinleştirmek için yukarıdaki "İzin Ver" düğmesine tıklayın.</p>
+            <p id="info_denied" style="display:none;">Mikrofon kullanma izni reddedildi. Yazı kutusunu kullanarak çeviri yapmaya devam edebilirsiniz.</p>
+            <p id="info_blocked" style="display:none;">Mikrofon kullanma izni engellendi. Değiştirmek için chrome://settings/contentExceptions#media-stream adresine gidin. (İsterseniz aşağıya yazı yazarak çeviri yapabilirsiniz.)</p>
+            <p id="info_upgrade" style="display:none;">Bu tarayıcı Web Speech API tarafından desteklenmiyor. <a href="https://www.google.com/chrome">Chrome</a> sürüm 25 veya üzerine güncelleyin. Yazı ile çeviri yine de kullanılabilir.</p>
+            <p id="info_stop" style="display:none;">Konuşma durduruldu.</p>
+            <p id="info_cleared" style="display:none;">Temizlendi. Konuşmaya veya yazmaya devam edebilirsiniz.</p>
+            <p id="info_copy" style="display:none;">Mesaj kopyalandı</p>
+        </div>
+
+        <div class="language-selection">
+            <label for="select_language">Kaynak / Konuşma Dili:</label>
+            <select id="select_language" onchange="updateCountry()">
+                <option value="0">Afrikaans</option>
+                <option value="1">Bahasa Indonesia</option>
+                <option value="2">Bahasa Melayu</option>
+                <option value="3">Català</option>
+                <option value="4">Čeština</option>
+                <option value="5">Dansk</option>
+                <option value="6">Deutsch</option>
+                <option value="7">English</option>
+                <option value="8">Español</option>
+                <option value="9">Euskara</option>
+                <option value="10">Filipino</option>
+                <option value="11">Français</option>
+                <option value="12">Galego</option>
+                <option value="13">Hrvatski</option>
+                <option value="14">IsiZulu</option>
+                <option value="15">Íslenska</option>
+                <option value="16">Italiano</option>
+                <option value="17">Lietuvių</option>
+                <option value="18">Magyar</option>
+                <option value="19">Nederlands</option>
+                <option value="20">Norsk bokmål</option>
+                <option value="21">Polski</option>
+                <option value="22">Português</option>
+                <option value="23">Română</option>
+                <option value="24">Slovenščina</option>
+                <option value="25">Slovenčina</option>
+                <option value="26">Suomi</option>
+                <option value="27">Svenska</option>
+                <option value="28">Tiếng Việt</option>
+                <option value="29">Türkçe</option>
+                <option value="30">Ελληνικά</option>
+                <option value="31">български</option>
+                <option value="32">Pусский</option>
+                <option value="33">Српски</option>
+                <option value="34">Українська</option>
+                <option value="35">한국어</option>
+                <option value="36">中文</option>
+                <option value="37">日本語</option>
+                <option value="38">हिन्दी</option>
+                <option value="39">ภาษาไทย</option>
+            </select>&nbsp;&nbsp;
+            <select id="select_dialect" style="visibility: visible;"></select>
+
+            <label for="target_language">Hedef Dil:</label>
+            <select id="target_language">
+                <option value="en">English</option>
+                <option value="tr" selected>Türkçe</option>
+                <option value="de">Deutsch</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+                <option value="it">Italiano</option>
+                <option value="ru">Русский</option>
+                <option value="ar">العربية</option>
+                <option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+                <option value="zh-CN">中文</option>
+            </select>
+        </div>
+
+        <div id="results" class="results-container">
+            <span class="placeholder" id="placeholder_span">
+                <img width="40" height="40" src="img/yuklenicek.webp" alt="Placeholder GIF">
+            </span>
+            <span class="final" id="final_span"></span>
+            <span class="interim" id="interim_span"></span>
+        </div>
+
+        <div class="text-translate-container">
+            <textarea id="manual_text_input" rows="4" placeholder="Mikrofon kapalı olsa bile çevirmek istediğiniz yazıyı buraya girin..."></textarea>
+            <div id="translation_output" class="translation-output" aria-live="polite"></div>
+        </div>
+
+        <div class="button-container">
+            <div id="copy_feedback" style="display: none;"></div>
+            <a id="start_button" onclick="startButton(event)" style="display: inline-block;"><i class="fas fa-play"></i> Başla</a>
+            <a id="stop_button" onclick="stopButton()" style="display: none;"><i class="fas fa-stop"></i> Durdur</a>
+            <a id="translate_button" onclick="translateText()" style="display: inline-block;"><i class="fas fa-language"></i> Çevir</a>
+            <a id="download_button" onclick="downloadTranscription()" style="display: none;"><i class="fas fa-file-arrow-down"></i> İndir (.txt)</a>
+            <a id="copy_button" onclick="copyButton()" style="display: none;"><i class="fas fa-copy"></i> Kopyala</a>
+            <a id="clear_button" onclick="clearTranscription()" style="display: inline-block;"><i class="fa-solid fa-broom"></i> Temizle</a>
+        </div>
+
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
